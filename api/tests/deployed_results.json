@@ -1,0 +1,150 @@
+[
+  {
+    "endpoint": "calculate",
+    "request": {
+      "year": 2024,
+      "isMarried": false,
+      "childAges": [
+        5
+      ],
+      "earnings": 50000
+    },
+    "response": {
+      "ctc": 2000.0,
+      "year": 2024
+    }
+  },
+  {
+    "endpoint": "calculate",
+    "request": {
+      "year": 2024,
+      "isMarried": true,
+      "childAges": [
+        5,
+        12
+      ],
+      "earnings": 30000
+    },
+    "response": {
+      "ctc": 4000.0,
+      "year": 2024
+    }
+  },
+  {
+    "endpoint": "calculate",
+    "request": {
+      "year": 2024,
+      "isMarried": false,
+      "childAges": [
+        5
+      ],
+      "earnings": 12000
+    },
+    "response": {
+      "ctc": 1425.0,
+      "year": 2024
+    }
+  },
+  {
+    "endpoint": "calculate",
+    "request": {
+      "year": 2024,
+      "isMarried": true,
+      "childAges": [
+        3,
+        16,
+        17
+      ],
+      "earnings": 430000
+    },
+    "response": {
+      "ctc": 3000.0,
+      "year": 2024
+    }
+  },
+  {
+    "endpoint": "calculate",
+    "request": {
+      "year": 2025,
+      "isMarried": false,
+      "childAges": [
+        5,
+        8
+      ],
+      "earnings": 60000
+    },
+    "response": {
+      "ctc": 4400.0,
+      "year": 2025
+    }
+  },
+  {
+    "endpoint": "calculate",
+    "request": {
+      "year": 2026,
+      "isMarried": true,
+      "childAges": [
+        1,
+        2,
+        3
+      ],
+      "earnings": 25000
+    },
+    "response": {
+      "ctc": 3375.000244140625,
+      "year": 2026
+    }
+  },
+  {
+    "endpoint": "calculate",
+    "request": {
+      "year": 2026,
+      "isMarried": false,
+      "childAges": [],
+      "earnings": 40000
+    },
+    "response": {
+      "ctc": 0.0,
+      "year": 2026
+    }
+  },
+  {
+    "endpoint": "calculate",
+    "request": {
+      "year": 2026,
+      "isMarried": false,
+      "childAges": [
+        10
+      ],
+      "earnings": 210000
+    },
+    "response": {
+      "ctc": 1700.0,
+      "year": 2026
+    }
+  },
+  {
+    "endpoint": "calculate",
+    "request": {
+      "year": 2021,
+      "isMarried": false,
+      "childAges": [
+        4,
+        9
+      ],
+      "earnings": 50000
+    },
+    "response": {
+      "ctc": 6600.0,
+      "year": 2021
+    }
+  },
+  {
+    "endpoint": "calculate",
+    "request": {},
+    "response": {
+      "ctc": 2000.0,
+      "year": 2024
+    }
+  }
+]

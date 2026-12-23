@@ -1,10 +1,15 @@
+from pathlib import Path
+
 import modal
 
 app = modal.App("ctc-calculator")
 
-image = modal.Image.debian_slim(python_version="3.12").pip_install(
-    "fastapi[standard]",
-    "policyengine-us",
+image = (
+    modal.Image.debian_slim(python_version="3.12")
+    .pip_install_from_requirements(
+        str(Path(__file__).with_name("requirements.txt"))
+    )
+    .add_local_python_source("number_inputs")
 )
 
 DEFAULT_AGE = 40
@@ -50,16 +55,34 @@ def create_situation(is_married: bool, child_ages: list[int], earnings: int, yea
 
 
 @app.function(image=image, timeout=120)
-@modal.web_endpoint(method="POST")
+@modal.fastapi_endpoint(method="POST")
 def calculate(data: dict) -> dict:
+    from fastapi import HTTPException
+    from policyengine_core.periods import period
     from policyengine_us import Simulation
+
+    from number_inputs import NumberInputError, read_number_inputs
 
     is_married = data.get("isMarried", False)
     child_ages = data.get("childAges", [5])
     earnings = data.get("earnings", 50000)
     year = data.get("year", 2024)
 
+    try:
+        is_year = period(year).unit == "year"
+    except ValueError:
+        is_year = False
+    if not is_year:
+        raise HTTPException(400, "`year` must be a year, such as 2026.")
+    if not isinstance(child_ages, list):
+        raise HTTPException(400, "`childAges` must be a list of ages.")
     situation = create_situation(is_married, child_ages, earnings, year)
+    try:
+        situation = read_number_inputs(
+            situation, Simulation.default_tax_benefit_system_instance
+        )
+    except NumberInputError as error:
+        raise HTTPException(400, str(error)) from error
     ctc = float(Simulation(situation=situation).calculate("ctc_value", year)[0])
 
     return {"ctc": ctc, "year": year}
