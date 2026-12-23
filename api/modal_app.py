@@ -4,6 +4,7 @@ import modal
 
 app = modal.App("ctc-calculator")
 
+# requirements.txt pins every package, so a new deploy can't change an answer.
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install_from_requirements(
@@ -28,15 +29,11 @@ def create_situation(is_married: bool, child_ages: list[int], earnings: int, yea
         "tax_units": {
             "tax_unit": {
                 "members": ["adult"],
-                "premium_tax_credit": {year: 0},
                 "tax_unit_itemizes": {year: False},
-                "taxable_income_deductions_if_itemizing": {year: 0},
-                "alternative_minimum_tax": {year: 0},
-                "net_investment_income_tax": {year: 0},
             }
         },
         "households": {
-            "household": {"members": ["adult"], "state_name": {year: "TX"}}
+            "household": {"members": ["adult"], "state_code": {year: "TX"}}
         },
     }
 
@@ -54,14 +51,26 @@ def create_situation(is_married: bool, child_ages: list[int], earnings: int, yea
     return situation
 
 
+def child_tax_credit(is_married: bool, child_ages: list[int], earnings: int, year: int) -> float:
+    """The credit the family gets: what lowers its income tax, plus what is refunded."""
+    from policyengine_us import Simulation
+
+    from number_inputs import read_number_inputs
+
+    situation = read_number_inputs(
+        create_situation(is_married, child_ages, earnings, year),
+        Simulation.default_tax_benefit_system_instance,
+    )
+    return float(Simulation(situation=situation).calculate("ctc_value", year)[0])
+
+
 @app.function(image=image, timeout=120)
 @modal.fastapi_endpoint(method="POST")
 def calculate(data: dict) -> dict:
     from fastapi import HTTPException
     from policyengine_core.periods import period
-    from policyengine_us import Simulation
 
-    from number_inputs import NumberInputError, read_number_inputs
+    from number_inputs import NumberInputError
 
     is_married = data.get("isMarried", False)
     child_ages = data.get("childAges", [5])
@@ -76,13 +85,9 @@ def calculate(data: dict) -> dict:
         raise HTTPException(400, "`year` must be a year, such as 2026.")
     if not isinstance(child_ages, list):
         raise HTTPException(400, "`childAges` must be a list of ages.")
-    situation = create_situation(is_married, child_ages, earnings, year)
     try:
-        situation = read_number_inputs(
-            situation, Simulation.default_tax_benefit_system_instance
-        )
+        ctc = child_tax_credit(is_married, child_ages, earnings, year)
     except NumberInputError as error:
         raise HTTPException(400, str(error)) from error
-    ctc = float(Simulation(situation=situation).calculate("ctc_value", year)[0])
 
     return {"ctc": ctc, "year": year}
