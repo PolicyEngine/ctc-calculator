@@ -40,6 +40,7 @@ FAMILIES = [
     (2026, COUPLE, [5], 410_000, 1_700),
     # Earnings under $2,500 bring no refund.
     (2026, ONE_ADULT, [5], 2_000, 0),
+    # No children, so no credit.
     (2026, ONE_ADULT, [], 50_000, 0),
     (2026, ONE_ADULT, [], 40_000, 0),
     # No tax. The refund is 15% x $22,500, less than 3 x $1,700 = $5,100.

@@ -90,7 +90,8 @@ export default function CTCCalculator() {
           $4,400 for a married couple with two children and $32,000 of wages in
           2026; the right amount is $3,400. The page also said that the credit
           would fall to $1,000 per child in 2026; it is up to $2,200. If you
-          used it before December 23, 2026, please enter your details again.
+          used this calculator on or before December 23, 2026, please enter your
+          details again.
         </Text>
 
         <NumberInput

@@ -39,12 +39,16 @@ describe("CTCCalculator", () => {
   it("says what was wrong before, with a date and an example", () => {
     renderWithProviders();
     const correction = screen.getByText(/This calculator used to show too much/);
-    expect(correction).toHaveTextContent(/^Correction, [A-Z][a-z]+ \d{1,2}, 202\d:/);
+    // Both dates are the day the fix goes live.
+    const [, liveDate] =
+      correction.textContent?.match(/^Correction, ([A-Z][a-z]+ \d{1,2}, 202\d):/) ??
+      [];
+    expect(liveDate).toBeDefined();
     expect(correction).toHaveTextContent(
       "It showed $4,400 for a married couple with two children and $32,000 of wages in 2026; the right amount is $3,400.",
     );
     expect(correction).toHaveTextContent(
-      /If you used it before [A-Z][a-z]+ \d{1,2}, 202\d, please enter your details again\.$/,
+      `If you used this calculator on or before ${liveDate}, please enter your details again.`,
     );
   });
 
