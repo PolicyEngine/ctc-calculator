@@ -1,10 +1,12 @@
+from pathlib import Path
+
 import modal
 
 app = modal.App("ctc-calculator")
 
-image = modal.Image.debian_slim(python_version="3.12").pip_install(
-    "fastapi[standard]",
-    "policyengine-us",
+# requirements.txt pins every package, so a new deploy can't change an answer.
+image = modal.Image.debian_slim(python_version="3.12").pip_install_from_requirements(
+    str(Path(__file__).with_name("requirements.txt"))
 )
 
 DEFAULT_AGE = 40
@@ -23,15 +25,11 @@ def create_situation(is_married: bool, child_ages: list[int], earnings: int, yea
         "tax_units": {
             "tax_unit": {
                 "members": ["adult"],
-                "premium_tax_credit": {year: 0},
                 "tax_unit_itemizes": {year: False},
-                "taxable_income_deductions_if_itemizing": {year: 0},
-                "alternative_minimum_tax": {year: 0},
-                "net_investment_income_tax": {year: 0},
             }
         },
         "households": {
-            "household": {"members": ["adult"], "state_name": {year: "TX"}}
+            "household": {"members": ["adult"], "state_code": {year: "TX"}}
         },
     }
 
@@ -49,17 +47,20 @@ def create_situation(is_married: bool, child_ages: list[int], earnings: int, yea
     return situation
 
 
-@app.function(image=image, timeout=120)
-@modal.web_endpoint(method="POST")
-def calculate(data: dict) -> dict:
+def child_tax_credit(is_married: bool, child_ages: list[int], earnings: int, year: int) -> float:
+    """The credit the family gets: what lowers its income tax, plus what is refunded."""
     from policyengine_us import Simulation
 
+    situation = create_situation(is_married, child_ages, earnings, year)
+    return float(Simulation(situation=situation).calculate("ctc_value", year)[0])
+
+
+@app.function(image=image, timeout=120)
+@modal.fastapi_endpoint(method="POST")
+def calculate(data: dict) -> dict:
     is_married = data.get("isMarried", False)
     child_ages = data.get("childAges", [5])
     earnings = data.get("earnings", 50000)
     year = data.get("year", 2024)
 
-    situation = create_situation(is_married, child_ages, earnings, year)
-    ctc = float(Simulation(situation=situation).calculate("ctc_value", year)[0])
-
-    return {"ctc": ctc, "year": year}
+    return {"ctc": child_tax_credit(is_married, child_ages, earnings, year), "year": year}

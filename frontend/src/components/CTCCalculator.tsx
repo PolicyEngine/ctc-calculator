@@ -16,7 +16,7 @@ import { designTokens } from "../designTokens";
 import { calculateCTC } from "../api";
 
 export default function CTCCalculator() {
-  const [year, setYear] = useState<number>(2024);
+  const [year, setYear] = useState<number>(2026);
   const [isMarried, setIsMarried] = useState(false);
   const [numChildren, setNumChildren] = useState<number>(1);
   const [childAges, setChildAges] = useState<number[]>([5]);
@@ -72,9 +72,9 @@ export default function CTCCalculator() {
         <Title order={1}>Child tax credit calculator</Title>
 
         <Text>
-          The Child Tax Credit provides up to $2,000 per qualifying child in
-          2024, or $1,000 beginning in 2026. Enter your information below to see
-          how much you&apos;ll be eligible for.
+          The Child Tax Credit provides up to $2,200 per qualifying child in
+          2026, or $2,300 in 2027. Enter your information below to see how much
+          you&apos;ll be eligible for.
         </Text>
         <Anchor
           href="https://policyengine.org/us/research/the-child-tax-credit-in-2023"
@@ -83,10 +83,19 @@ export default function CTCCalculator() {
           Learn more about the Child Tax Credit
         </Anchor>
 
+        <Text size="sm">
+          <strong>Correction, December 23, 2026:</strong> This calculator used
+          to show too much for many families with one or two children and low or
+          moderate wages, and too little for many with three or more. It showed
+          $4,400 for a married couple with two children and $32,000 of wages in
+          2026; the right amount is $3,400. The page also said that the credit
+          would fall to $1,000 per child in 2026; it is up to $2,200.
+        </Text>
+
         <NumberInput
           label="Year"
           value={year}
-          onChange={(val) => setYear(typeof val === "string" ? 2024 : val)}
+          onChange={(val) => setYear(typeof val === "string" ? 2026 : val)}
           min={2020}
           max={2030}
         />
@@ -150,7 +159,7 @@ export default function CTCCalculator() {
           >
             {ctcResult === 0 ? (
               <Title order={2}>
-                You are not eligible for the Child Tax Credit.
+                In {resultYear}, your child tax credit would be $0.
               </Title>
             ) : (
               <Title order={2}>
@@ -168,11 +177,24 @@ export default function CTCCalculator() {
           <Title order={4}>Assumptions</Title>
           <Text component="ul" size="sm" c="dimmed">
             <li>
-              All earnings are from the tax filer&apos;s wages, salaries, and tips.
+              All earnings are the tax filer&apos;s wages and salaries. None of them
+              are tips or overtime, which some filers can deduct from 2025 to 2028.
             </li>
             <li>The filer has no other taxable income.</li>
-            <li>The filer takes the standard deduction.</li>
-            <li>Married couples file jointly.</li>
+            <li>
+              The filer takes the standard deduction, and claims nothing else that
+              lowers their income tax, such as the child care credit.
+            </li>
+            <li>
+              Married couples file jointly, and unmarried parents file as head of
+              household.
+            </li>
+            <li>The filer and each child have a Social Security number.</li>
+            <li>
+              The result is the amount the filer gets: the part that lowers their
+              income tax, plus the part the IRS refunds.
+            </li>
+            <li>Results after 2027 are projections.</li>
             <li>
               Uses the policyengine-us Python package via{" "}
               <Anchor href="https://policyengine.org" target="_blank">
