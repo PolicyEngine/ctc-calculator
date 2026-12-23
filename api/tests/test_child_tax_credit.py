@@ -41,15 +41,32 @@ FAMILIES = [
     # Earnings under $2,500 bring no refund.
     (2026, ONE_ADULT, [5], 2_000, 0),
     (2026, ONE_ADULT, [], 50_000, 0),
+    (2026, ONE_ADULT, [], 40_000, 0),
+    # No tax. The refund is 15% x $22,500, less than 3 x $1,700 = $5,100.
+    (2026, COUPLE, [1, 2, 3], 25_000, 3_375),
+    # The credit falls by $50 for each $1,000 over $200,000.
+    (2026, ONE_ADULT, [10], 210_000, 1_700),
     # 2027: $2,300 a child, with a $1,800 cap. The deduction is $33,200, so there's no tax.
     # The refund is 2 x $1,800, less than 15% x $27,500 = $4,125.
     (2027, COUPLE, [5, 12], 30_000, 3_600),
     # 2025: $2,200 a child, with a $1,700 cap. The deduction is $31,500, so there's no tax.
     (2025, COUPLE, [0], 20_000, 1_700),
+    # Tax is 10% x $17,000 + 12% x $19,375 = $4,025, which leaves $375 of the $4,400 credit.
+    # All of it is refunded.
+    (2025, ONE_ADULT, [5, 8], 60_000, 4_400),
     # 2024: $2,000 a child, with a $1,700 cap. Tax is 10% x ($24,000 - $21,900) = $210.
     (2024, ONE_ADULT, [5], 24_000, 1_910),
+    # Tax is 10% x ($30,000 - $29,200) = $80. The refund is 2 x $1,700 = $3,400, less than
+    # 15% x $27,500 = $4,125.
+    (2024, COUPLE, [5, 12], 30_000, 3_480),
+    # No tax. The refund is 15% x $9,500.
+    (2024, ONE_ADULT, [5], 12_000, 1_425),
+    # Two children of $2,000 and $500 for the 17-year-old, less $50 for each $1,000 over
+    # $400,000.
+    (2024, COUPLE, [3, 16, 17], 430_000, 3_000),
     # 2021: $3,600 for a child under 6 and $3,000 for one aged 6 to 17, all of it refundable.
     (2021, ONE_ADULT, [5, 17], 10_000, 6_600),
+    (2021, ONE_ADULT, [4, 9], 50_000, 6_600),
     # 2020: $2,000 a child, with a $1,400 cap. The deduction is $18,650, so there's no tax.
     (2020, ONE_ADULT, [5], 15_000, 1_400),
 ]
@@ -65,3 +82,9 @@ def test_the_endpoint_returns_the_credit_and_the_year():
     result = calculate.local(request)
     assert result["year"] == 2026
     assert result["ctc"] == pytest.approx(3_400, abs=0.01)
+
+
+def test_an_empty_request_uses_the_defaults():
+    # One adult with a five-year-old and $50,000 of wages in 2024. Tax is 10% x $16,550 +
+    # 12% x $11,550 = $3,041, enough to use the whole $2,000 credit.
+    assert calculate.local({}) == {"ctc": pytest.approx(2_000, abs=0.01), "year": 2024}

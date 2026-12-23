@@ -43,6 +43,9 @@ describe("CTCCalculator", () => {
     expect(correction).toHaveTextContent(
       "It showed $4,400 for a married couple with two children and $32,000 of wages in 2026; the right amount is $3,400.",
     );
+    expect(correction).toHaveTextContent(
+      /If you used it before [A-Z][a-z]+ \d{1,2}, 202\d, please enter your details again\.$/,
+    );
   });
 
   it("renders all input fields", () => {
