@@ -78,7 +78,7 @@ def test_a_year_given_as_text_comes_back_as_it_was_sent(given_to_the_model):
     assert post(year="2024").json() == {"ctc": 0, "year": "2024"}
 
 
-@pytest.mark.parametrize("year", ["abc", "", "1,200"])
+@pytest.mark.parametrize("year", ["abc", "", "1,200", "2024-06"])
 def test_text_that_is_not_a_year_is_refused(given_to_the_model, year):
     response = post(year=year)
     assert response.status_code == 400
@@ -86,7 +86,9 @@ def test_text_that_is_not_a_year_is_refused(given_to_the_model, year):
     assert given_to_the_model == []
 
 
-def test_the_apps_own_errors_are_unchanged(given_to_the_model):
-    response = post(childAges=5)
-    assert response.status_code == 500
-    assert response.text == "Internal Server Error"
+@pytest.mark.parametrize("ages", ["12", 5, None])
+def test_child_ages_must_be_a_list(given_to_the_model, ages):
+    response = post(childAges=ages)
+    assert response.status_code == 400
+    assert response.json() == {"detail": "`childAges` must be a list of ages."}
+    assert given_to_the_model == []

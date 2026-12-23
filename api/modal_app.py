@@ -69,9 +69,13 @@ def calculate(data: dict) -> dict:
     year = data.get("year", 2024)
 
     try:
-        period(year)
-    except ValueError as error:
-        raise HTTPException(400, "`year` must be a year, such as 2026.") from error
+        is_year = period(year).unit == "year"
+    except ValueError:
+        is_year = False
+    if not is_year:
+        raise HTTPException(400, "`year` must be a year, such as 2026.")
+    if not isinstance(child_ages, list):
+        raise HTTPException(400, "`childAges` must be a list of ages.")
     situation = create_situation(is_married, child_ages, earnings, year)
     try:
         situation = read_number_inputs(
