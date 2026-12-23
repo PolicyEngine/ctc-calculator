@@ -1,12 +1,13 @@
+from pathlib import Path
+
 import modal
 
 app = modal.App("ctc-calculator")
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
-    .pip_install(
-        "fastapi[standard]",
-        "policyengine-us",
+    .pip_install_from_requirements(
+        str(Path(__file__).with_name("requirements.txt"))
     )
     .add_local_python_source("number_inputs")
 )
